@@ -558,14 +558,24 @@ button { cursor: pointer; }
       },
     };
 
-    let started = false;
+    let started = false, unsub = [], tries = 0;
+    const subscribe = () => {
+      unsub.forEach((u) => u()); unsub = [];
+      const fail = () => {
+        /* Right after joining, Firestore can still be using the old (signed-out) token. Retry before giving up. */
+        if (++tries <= 4) { setTimeout(subscribe, 1500 * tries); return; }
+        clearTimeout(timer); $('#status').textContent = 'אין הרשאה לפתק. פתחו שוב את קישור ההצטרפות.'; showJoin(true);
+      };
+      unsub.push(db.collection('items').onSnapshot((snap) => {
+        tries = 0; clearTimeout(timer); $('#status').textContent = ''; items = {}; snap.docs.forEach((d) => { items[d.id] = d.data(); }); gotItems = true; render();
+      }, fail));
+      unsub.push(db.collection('need').onSnapshot((snap) => { need = {}; snap.docs.forEach((d) => { need[d.id] = d.data(); }); gotNeed = true; render(); }, () => {}));
+    };
     const start = (name) => {
       myName = name; lsSet(NAME_KEY, name); showJoin(false); render();
-      if (started) return; started = true; db = api;
-      db.collection('items').onSnapshot((snap) => {
-        clearTimeout(timer); $('#status').textContent = ''; items = {}; snap.docs.forEach((d) => { items[d.id] = d.data(); }); gotItems = true; render();
-      }, () => { clearTimeout(timer); $('#status').textContent = 'אין הרשאה לפתק. צריך להצטרף שוב עם קוד המשפחה.'; showJoin(true); });
-      db.collection('need').onSnapshot((snap) => { need = {}; snap.docs.forEach((d) => { need[d.id] = d.data(); }); gotNeed = true; render(); }, () => {});
+      db = api; tries = 0;
+      if (!started || !gotItems) subscribe();
+      started = true;
     };
 
     /* join form */
