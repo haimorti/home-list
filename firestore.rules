@@ -1,0 +1,22 @@
+rules_version = '2';
+// Paste into Firebase console → Firestore Database → Rules, replacing FAMILY_CODE with the real family code.
+// The real code is never committed here (this repo is public); Firestore rules are not readable by visitors.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isMember() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/members/$(request.auth.uid));
+    }
+    // A phone joins by writing its own member doc with the right code.
+    match /members/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.code == 'FAMILY_CODE';
+      allow update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.code == resource.data.code;
+    }
+    match /items/{id} { allow read, write: if isMember(); }
+    match /need/{id}  { allow read, write: if isMember(); }
+    match /trips/{id} { allow read, write: if isMember(); }
+  }
+}
