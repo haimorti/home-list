@@ -2,7 +2,7 @@
 
 רשימת קניות משפחתית: "מה חסר בבית" ו"הפתק לקנייה" לפי חנות. מתעדכן בין הטלפונים בזמן אמת.
 
-- אתר סטטי (GitHub Pages): `index.html`, `config.js`, `sw.js`, `manifest.webmanifest`.
+- אתר סטטי (GitHub Pages): `index.html`, `sw.js`, `manifest.webmanifest`.
 - הנתונים ב-Firebase Firestore: `items` (קטלוג), `need` (מה בפתק), `trips` (היסטוריית קניות), `members` (טלפונים שהצטרפו).
 - כניסה: התחברות אנונימית + קוד משפחה, פעם אחת בכל טלפון (קישור `#join=<code>`). הקוד נבדק בכללי האבטחה (`firestore.rules`) ולא נשמר במאגר הזה.
 - להוסיף למסך הבית: iPhone — Safari ← שיתוף ← הוספה למסך הבית. Android — Chrome ← תפריט ← התקנת אפליקציה.

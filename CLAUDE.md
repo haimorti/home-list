@@ -3,7 +3,7 @@
 Family shopping list for Haim and Rachel (Hebrew, RTL; English/numbers stay LTR). Everything the family sees is in Hebrew.
 The design is the one Haim chose (notebook page, kraft aisle tags, one till-receipt per store): keep it as is.
 
-- Static site on GitHub Pages from `main` (root). Single page `index.html` (CSS + module JS inline), `config.js` = Firebase web config
+- Static site on GitHub Pages from `main` (root). Single page `index.html` (CSS + module JS inline), Firebase web config inline in `index.html` (moved from config.js: phones cached the empty one)
   (public by design), `sw.js` network-first shell cache (bump `C` when changing cached files), `manifest.webmanifest` + icons.
 - Data: Firebase Firestore, free Spark plan, no billing. Collections:
   `items/<id>` {name, aisle, where online|local|bakery, unit, usual, order, price?, suggest?{reason}, last_bought?, custom?},
