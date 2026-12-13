@@ -604,13 +604,23 @@ button { cursor: pointer; }
     A.onAuthStateChanged(auth, async (u) => {
       if (started) return;
       if (!u) { clearTimeout(timer); $('#next').textContent = 'שלב אחד וזה עובד.'; showJoin(true); return; }
-      try {
-        const s = await F.getDoc(ref('members/' + u.uid));
-        if (s.exists()) {
-          if (joinCode && s.data().code !== joinCode) { showJoin(true); return; }
-          start(s.data().name || lsGet(NAME_KEY));
-        } else { clearTimeout(timer); showJoin(true); }
-      } catch { start(lsGet(NAME_KEY)); /* offline: run from the local copy */ }
+      try { await u.getIdToken(); } catch {}
+      for (let i = 0; i < 5; i++) {
+        try {
+          const s = await F.getDoc(ref('members/' + u.uid));
+          if (started) return;
+          if (s.exists()) {
+            if (joinCode && s.data().code !== joinCode) { showJoin(true); return; }
+            start(s.data().name || lsGet(NAME_KEY));
+          } else { clearTimeout(timer); showJoin(true); }
+          return;
+        } catch (x) {
+          if (started) return;
+          if (x && x.code === 'unavailable') { start(lsGet(NAME_KEY)); return; } /* offline: run from the local copy */
+          await new Promise((r) => setTimeout(r, 1000 * (i + 1))); /* token not picked up yet: try again */
+        }
+      }
+      clearTimeout(timer); showJoin(true);
     });
   })();
 
